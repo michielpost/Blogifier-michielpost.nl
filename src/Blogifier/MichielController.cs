@@ -2,18 +2,14 @@ using Blogifier.Core.Data;
 using Blogifier.Core.Extensions;
 using Blogifier.Shared;
 using CsvHelper;
-using CsvHelper.Configuration;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace michiel.mvc.Controllers
@@ -25,7 +21,7 @@ namespace michiel.mvc.Controllers
 
         public MichielController(ILogger<MichielController> logger, AppDbContext dbContext)
         {
-			_dbContext = dbContext;
+            _dbContext = dbContext;
             _logger = logger;
         }
 
@@ -38,7 +34,7 @@ namespace michiel.mvc.Controllers
         }
 
         [HttpGet("PostDetail_{id}.aspx")]
-        public IActionResult PostDetail([FromRoute]int id)
+        public IActionResult PostDetail([FromRoute] int id)
         {
             var records = LoadCsv();
 
@@ -56,7 +52,7 @@ namespace michiel.mvc.Controllers
         {
             var records = LoadCsv();
 
-            foreach(var rec in records)
+            foreach (var rec in records)
             {
                 var converter = new ReverseMarkdown.Converter();
 
@@ -100,11 +96,14 @@ namespace michiel.mvc.Controllers
 
         private List<CsvBlogPost> LoadCsv()
         {
-            var config = new CsvConfiguration(CultureInfo.CurrentCulture);
-            config.Delimiter = ";";
+            var config = new CsvReaderOptions
+            {
+                Separator = ';',
+                FormatProvider = CultureInfo.CurrentCulture
+            };
 
             using (var reader = new StreamReader("App_Data\\blog_posts.csv"))
-            using (var csv = new CsvReader(reader, config))
+            using (var csv = CsvReader.Create(reader, config, leaveOpen: false))
             {
                 var records = csv.GetRecords<CsvBlogPost>();
 
@@ -123,7 +122,8 @@ namespace michiel.mvc.Controllers
 
     }
 
-    public class CsvBlogPost
+    [CsvRecord]
+    public partial class CsvBlogPost
     {
         public int NewsID { get; set; }
         public string NewsTitle { get; set; }

@@ -1,3 +1,27 @@
+// Soft page backdrop: an accent glow at the top fading into plain white.
+$page-bg-tint: #faf8ff;
+$page-bg-glow: rgba(98, 42, 255, 0.07);
+$page-bg-glow-secondary: rgba(0, 176, 220, 0.045);
+
+body {
+  min-height: 100vh;
+  background-color: #fff;
+  background-image:
+    radial-gradient(
+      70rem 34rem at 12% -10rem,
+      $page-bg-glow,
+      transparent 68%
+    ),
+    radial-gradient(
+      56rem 30rem at 100% -8rem,
+      $page-bg-glow-secondary,
+      transparent 62%
+    ),
+    linear-gradient(180deg, $page-bg-tint 0%, #fff 42rem);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
 .container {
   width: 61.5rem; // 2rem container gutters
   max-width: 100%;
