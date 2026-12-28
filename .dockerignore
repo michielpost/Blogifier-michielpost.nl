@@ -13,3 +13,4 @@ src/Blogifier/wwwroot/data/
 **/*.db
 **/*.db-shm
 **/*.db-wal
+!src/Blogifier/Blog.db
