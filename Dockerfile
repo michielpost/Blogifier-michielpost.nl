@@ -1,12 +1,39 @@
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 as base
+# syntax=docker/dockerfile:1
 
-# Copy everything else and build
-COPY ./ /opt/blogifier
-WORKDIR /opt/blogifier
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+WORKDIR /src
 
-RUN ["dotnet","publish","./src/Blogifier/Blogifier.csproj","-o","./outputs" ]
+COPY src/Blogifier/Blogifier.csproj src/Blogifier/
+COPY src/Blogifier.Admin/Blogifier.Admin.csproj src/Blogifier.Admin/
+COPY src/Blogifier.Core/Blogifier.Core.csproj src/Blogifier.Core/
+COPY src/Blogifier.Shared/Blogifier.Shared.csproj src/Blogifier.Shared/
 
-FROM mcr.microsoft.com/dotnet/aspnet:6.0 as run
-COPY --from=base /opt/blogifier/outputs /opt/blogifier/outputs
-WORKDIR /opt/blogifier/outputs
-ENTRYPOINT ["dotnet", "Blogifier.dll"]
+RUN dotnet restore src/Blogifier/Blogifier.csproj
+
+COPY . .
+RUN dotnet publish src/Blogifier/Blogifier.csproj \
+    --configuration Release \
+    --output /app/publish \
+    --no-restore \
+    /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
+WORKDIR /app
+
+ENV ASPNETCORE_HTTP_PORTS=8080 \
+    Blogifier__DbProvider=SQLite \
+    Blogifier__ConnString="Data Source=/app/data/Blog.db"
+
+COPY --from=build /app/publish .
+
+# Store the SQLite database and uploaded media in /app/data, outside the image.
+# wwwroot/data is linked to /app/data/media so uploads are served from the same persistent volume
+# without exposing the database file itself.
+RUN mkdir -p /app/data/media /app/Logs \
+    && rm -rf /app/wwwroot/data \
+    && ln -s /app/data/media /app/wwwroot/data
+
+EXPOSE 8080
+VOLUME ["/app/data"]
+
+ENTRYPOINT ["/bin/sh", "-c", "mkdir -p /app/data/media && exec dotnet Blogifier.dll"]

@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/node_modules/
+.git/
+.github/
+.gitignore
+.vs/
+.vscode/
+tests/
+src/Blogifier/App_Data/
+src/Blogifier/Logs/
+src/Blogifier/wwwroot/data/
+**/*.db
+**/*.db-shm
+**/*.db-wal
