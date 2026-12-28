@@ -7,10 +7,10 @@
 .vs/
 .vscode/
 tests/
-src/Blogifier/App_Data/
+src/Blogifier/App_Data/*
 src/Blogifier/Logs/
 src/Blogifier/wwwroot/data/
 **/*.db
 **/*.db-shm
 **/*.db-wal
-!src/Blogifier/Blog.db
+!src/Blogifier/App_Data/Blog.db
