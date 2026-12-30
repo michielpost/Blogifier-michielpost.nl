@@ -9,8 +9,8 @@
 tests/
 src/Blogifier/App_Data/*
 src/Blogifier/Logs/
-src/Blogifier/wwwroot/data/
 **/*.db
 **/*.db-shm
 **/*.db-wal
 !src/Blogifier/App_Data/Blog.db
+!src/Blogifier/wwwroot/data/**

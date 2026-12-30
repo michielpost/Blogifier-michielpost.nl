@@ -26,10 +26,13 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
 
 COPY --from=build /app/publish .
 COPY --from=build /src/src/Blogifier/App_Data/Blog.db /app/seed/Blog.db
+COPY --from=build /app/publish/wwwroot/data /app/seed/media
 
 # Store the SQLite database and uploaded media in /app/data, outside the image.
 # The repository copy (src/Blogifier/App_Data/Blog.db) is only a seed: it is copied
 # to /app/data on first start and never overwrites an existing database there.
+# Files and folders from src/Blogifier/wwwroot/data are seeded into /app/data/media
+# on start without overwriting existing media.
 # wwwroot/data is linked to /app/data/media so uploads are served from the same persistent volume
 # without exposing the database file itself.
 RUN mkdir -p /app/data/media /app/Logs \
@@ -39,4 +42,4 @@ RUN mkdir -p /app/data/media /app/Logs \
 EXPOSE 8080
 VOLUME ["/app/data"]
 
-ENTRYPOINT ["/bin/sh", "-c", "mkdir -p /app/data/media && if [ ! -f /app/data/Blog.db ]; then cp /app/seed/Blog.db /app/data/Blog.db; fi && exec dotnet Blogifier.dll"]
+ENTRYPOINT ["/bin/sh", "-c", "mkdir -p /app/data/media && if [ ! -f /app/data/Blog.db ]; then cp /app/seed/Blog.db /app/data/Blog.db; fi && cp -rn /app/seed/media/. /app/data/media/ >/dev/null 2>&1; exec dotnet Blogifier.dll"]
